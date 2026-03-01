@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinSight 离线版 - 股票分析</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0a0e1a 0%, #1a1f3a 100%);
+      min-height: 100vh;
+      color: #fff;
+      padding: 20px;
+    }
+    .container { max-width: 800px; margin: 0 auto; }
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #2467ec, #1e88e5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle { text-align: center; color: #6b7280; margin-bottom: 30px; }
+    .card {
+      background: rgba(17, 24, 39, 0.8);
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 30px;
+      background: linear-gradient(135deg, #2467ec, #1e88e5);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+      margin: 5px;
+    }
+    .btn:hover { opacity: 0.9; }
+    .method { margin: 20px 0; padding: 15px; background: rgba(31, 41, 55, 0.5); border-radius: 8px; }
+    .method h3 { color: #2467ec; margin-bottom: 10px; }
+    code {
+      background: #1f2937;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+    pre {
+      background: #1f2937;
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔗 FinSight 访问解决方案</h1>
+    <p class="subtitle">没有云服务商？以下几种方案帮你搞定！</p>
+    
+    <div class="card">
+      <h2>✅ 方案1：本地直接访问（最简单）</h2>
+      <p>如果你就在这台机器上操作：</p>
+      <ol>
+        <li>打开浏览器</li>
+        <li>输入地址：<code>http://localhost:4173/simple.html</code></li>
+        <li>回车即可访问</li>
+      </ol>
+      <a href="http://localhost:4173/simple.html" class="btn">立即访问（本地）</a>
+    </div>
+
+    <div class="card">
+      <h2>🌐 方案2：内网穿透（推荐）</h2>
+      <p>让外网可以访问你的本地服务</p>
+      
+      <div class="method">
+        <h3>使用 LocalTunnel（免费，无需注册）</h3>
+        <pre>npx localtunnel --port 4173</pre>
+        <p>运行后会得到一个 <code>https://xxx.loca.lt</code> 的公网地址</p>
+        <a href="#" onclick="alert('请在终端运行: npx localtunnel --port 4173')" class="btn">一键启动</a>
+      </div>
+      
+      <div class="method">
+        <h3>使用 Ngrok（免费版）</h3>
+        <pre>ngrok http 4173</pre>
+        <p>需要先注册：https://ngrok.com</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💾 方案3：导出静态报告</h2>
+      <p>我可以为你生成一个包含当前股票分析的静态HTML文件，直接下载打开即可</p>
+      <ol>
+        <li>告诉我你想分析哪只股票（如：300308.SZ）</li>
+        <li>我生成包含实时数据的HTML报告</li>
+        <li>下载后用浏览器打开，无需联网</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>📱 方案4：飞书/微信分享</h2>
+      <p>我可以直接把分析结果以图文形式发送给你：</p>
+      <ul>
+        <li>股票实时数据</li>
+        <li>多空分析观点</li>
+        <li>交易建议</li>
+      </ul>
+      <p>直接在飞书里查看，无需访问网页</p>
+    </div>
+
+    <div class="card">
+      <h2>🖥️ 方案5：部署到免费平台</h2>
+      <p>长期解决方案：</p>
+      <ul>
+        <li><strong>Vercel</strong>：免费部署React应用</li>
+        <li><strong>Netlify</strong>：免费静态网站托管</li>
+        <li><strong>GitHub Pages</strong>：完全免费</li>
+        <li><strong>Render</strong>：免费托管Node.js服务</li>
+      </ul>
+      <p>我可以帮你配置自动部署到这些平台</p>
+    </div>
+  </div>
+</body>
+</html>

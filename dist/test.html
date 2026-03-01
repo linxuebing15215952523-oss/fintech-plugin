@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>API测试</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .success { color: green; }
+    .error { color: red; }
+    pre { background: #f5f5f5; padding: 10px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h1>FinSight API测试</h1>
+  <div id="status">加载中...</div>
+  <h2>实时行情数据：</h2>
+  <pre id="data">加载中...</pre>
+  <script>
+    const API_BASE = 'http://9.97.250.19:4567';
+    
+    async function testAPI() {
+      try {
+        const response = await fetch(`${API_BASE}/api/stock/300308.SZ`);
+        if (response.ok) {
+          const data = await response.json();
+          document.getElementById('status').innerHTML = '<span class="success">✅ API连接正常</span>';
+          document.getElementById('data').textContent = JSON.stringify(data, null, 2);
+        } else {
+          document.getElementById('status').innerHTML = '<span class="error">❌ API返回错误</span>';
+        }
+      } catch (error) {
+        document.getElementById('status').innerHTML = `<span class="error">❌ 连接失败: ${error.message}</span>`;
+      }
+    }
+    
+    testAPI();
+  </script>
+</body>
+</html>

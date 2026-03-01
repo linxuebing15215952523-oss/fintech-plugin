@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinSight 股票分析 - 轻量版</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0a0e1a 0%, #1a1f3a 100%);
+      min-height: 100vh;
+      color: #fff;
+      padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 2.5em;
+      background: linear-gradient(135deg, #2467ec, #1e88e5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      margin-bottom: 30px;
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    input {
+      flex: 1;
+      padding: 12px 20px;
+      border: 1px solid #1f2937;
+      border-radius: 25px;
+      background: #111827;
+      color: #fff;
+      font-size: 16px;
+    }
+    input:focus {
+      outline: none;
+      border-color: #2467ec;
+    }
+    button {
+      padding: 12px 30px;
+      background: linear-gradient(135deg, #2467ec, #1e88e5);
+      border: none;
+      border-radius: 25px;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    button:hover { transform: scale(1.05); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    .stock-card {
+      background: rgba(17, 24, 39, 0.8);
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .stock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .stock-name {
+      font-size: 1.5em;
+      font-weight: bold;
+    }
+    .stock-code {
+      color: #6b7280;
+      font-size: 0.9em;
+    }
+    .price-section {
+      text-align: right;
+    }
+    .price {
+      font-size: 2em;
+      font-weight: bold;
+    }
+    .change {
+      font-size: 1.2em;
+      margin-top: 5px;
+    }
+    .up { color: #10b981; }
+    .down { color: #ef4444; }
+    
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .metric {
+      background: rgba(31, 41, 55, 0.5);
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .metric-label {
+      color: #6b7280;
+      font-size: 0.85em;
+      margin-bottom: 5px;
+    }
+    .metric-value {
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+    
+    .analysis-section {
+      margin-top: 30px;
+    }
+    .section-title {
+      font-size: 1.3em;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1f2937;
+    }
+    .analysis-content {
+      line-height: 1.8;
+      color: #d1d5db;
+    }
+    .key-points {
+      list-style: none;
+      margin-top: 15px;
+    }
+    .key-points li {
+      padding: 8px 0;
+      padding-left: 25px;
+      position: relative;
+    }
+    .key-points li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #10b981;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #6b7280;
+    }
+    .error {
+      text-align: center;
+      padding: 40px;
+      color: #ef4444;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>FinSight</h1>
+    <p class="subtitle">智能股票分析系统</p>
+    
+    <div class="search-box">
+      <input type="text" id="stockInput" placeholder="输入股票代码 (如: 300308.SZ)" value="300308.SZ">
+      <button id="searchBtn" onclick="searchStock()">查询</button>
+    </div>
+    
+    <div id="loading" class="loading hidden">加载中...</div>
+    <div id="error" class="error hidden"></div>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://9.97.250.19:4567/api';
+    
+    async function searchStock() {
+      const symbol = document.getElementById('stockInput').value.trim();
+      if (!symbol) return;
+      
+      document.getElementById('loading').classList.remove('hidden');
+      document.getElementById('error').classList.add('hidden');
+      document.getElementById('result').innerHTML = '';
+      document.getElementById('searchBtn').disabled = true;
+      
+      try {
+        const response = await fetch(`${API_BASE}/stock/${symbol}`);
+        if (!response.ok) throw new Error('获取数据失败');
+        
+        const data = await response.json();
+        displayStock(data);
+      } catch (error) {
+        document.getElementById('error').textContent = '错误: ' + error.message;
+        document.getElementById('error').classList.remove('hidden');
+      } finally {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('searchBtn').disabled = false;
+      }
+    }
+    
+    function displayStock(data) {
+      const { stock, decision } = data;
+      const isUp = stock.change >= 0;
+      
+      const html = `
+        <div class="stock-card">
+          <div class="stock-header">
+            <div>
+              <div class="stock-name">${stock.name}</div>
+              <div class="stock-code">${stock.symbol}</div>
+            </div>
+            <div class="price-section">
+              <div class="price">¥${stock.price.toFixed(2)}</div>
+              <div class="change ${isUp ? 'up' : 'down'}">
+                ${isUp ? '+' : ''}${stock.change.toFixed(2)} (${isUp ? '+' : ''}${stock.changePercent.toFixed(2)}%)
+              </div>
+            </div>
+          </div>
+          
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">今开</div>
+              <div class="metric-value">¥${stock.open.toFixed(2)}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">昨收</div>
+              <div class="metric-value">¥${stock.close.toFixed(2)}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">最高</div>
+              <div class="metric-value">¥${stock.high.toFixed(2)}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">最低</div>
+              <div class="metric-value">¥${stock.low.toFixed(2)}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">成交量</div>
+              <div class="metric-value">${stock.volume}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">成交额</div>
+              <div class="metric-value">${stock.turnover}</div>
+            </div>
+          </div>
+          
+          <div class="analysis-section">
+            <h3 class="section-title">📈 看多观点 (${decision.bullish.confidence}% 信心)</h3>
+            <div class="analysis-content">
+              <p>${decision.bullish.summary}</p>
+              <ul class="key-points">
+                ${decision.bullish.keyPoints.map(p => `<li>${p}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+          
+          <div class="analysis-section">
+            <h3 class="section-title">📉 看空观点 (${decision.bearish.confidence}% 信心)</h3>
+            <div class="analysis-content">
+              <p>${decision.bearish.summary}</p>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('result').innerHTML = html;
+    }
+    
+    // 页面加载时自动查询
+    window.onload = () => searchStock();
+  </script>
+</body>
+</html>
